@@ -1,7 +1,7 @@
 {
   "type": "record",
   "name": "haiccing.basePackageRns.lookupEntry",
-  "doc": "An entry of a swarm's lookup db, a record of the topic its master writes: a node registered, turned active or quiet, or taken out",
+  "doc": "An entry of a swarm's lookup db, a record of the topic its master writes: a peer registered, turned active or quiet, or taken out",
   "fields": [
     {
       "name": "op",
@@ -11,7 +11,7 @@
     {
       "name": "uri",
       "type": "string",
-      "doc": "the node's unique URI"
+      "doc": "the peer's unique URI"
     },
     {
       "name": "role",
@@ -20,7 +20,7 @@
         "string"
       ],
       "default": null,
-      "doc": "register: master or node"
+      "doc": "register: master or peer"
     },
     {
       "name": "key",
@@ -29,7 +29,7 @@
         "string"
       ],
       "default": null,
-      "doc": "register: the node's public key, hex"
+      "doc": "register: the peer's public key, hex"
     },
     {
       "name": "where",
@@ -38,7 +38,7 @@
         {
           "type": "record",
           "name": "haiccing.basePackageRns.where",
-          "doc": "Where a node lives",
+          "doc": "Where a peer lives",
           "fields": [
             {
               "name": "machine",
@@ -54,7 +54,7 @@
         }
       ],
       "default": null,
-      "doc": "register: where the node lives"
+      "doc": "register: where the peer lives"
     },
     {
       "name": "by",
@@ -63,7 +63,7 @@
         "string"
       ],
       "default": null,
-      "doc": "register: the unique URI of the mrepo that created the node and registered it"
+      "doc": "register: the unique URI of the mrepo that created the peer and registered it"
     },
     {
       "name": "since",

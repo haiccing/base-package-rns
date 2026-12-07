@@ -13,7 +13,7 @@ test('a core of the store\'s own: records appended, read by offset, the same cor
   let own = await hypercores(store).own('registry')
   t.is(own.writable, true)
   t.is(await own.append({ op: 'register', uri: 'swarm-1/master' }, { key: 'swarm-1/master', timestamp: '2026-11-21T00:00:00.000Z' }), 0, 'its offset')
-  t.is(await own.append({ op: 'quiet', uri: 'swarm-1/node-1' }), 1)
+  t.is(await own.append({ op: 'quiet', uri: 'swarm-1/peer-1' }), 1)
   t.alike((await own.read())[0], { offset: 0, key: 'swarm-1/master', value: { op: 'register', uri: 'swarm-1/master' }, timestamp: '2026-11-21T00:00:00.000Z', headers: {} }, 'a record: Kafka\'s names, its offset')
   t.alike((await own.read({ from: 1 })).map(r => r.value.op), ['quiet'], 'from an offset')
   const key = own.key
@@ -48,10 +48,10 @@ test('a replica: read only, empty until replicated, then fetched up to what the 
 test('a keypair of the store\'s: derived by name, the same each time', async (t) => {
   const storage = dir()
   let store = new Corestore(storage)
-  const k = await hypercores(store).keyPair('node')
+  const k = await hypercores(store).keyPair('peer')
   await store.close()
   store = new Corestore(storage)
-  t.alike((await hypercores(store).keyPair('node')).publicKey, k.publicKey)
+  t.alike((await hypercores(store).keyPair('peer')).publicKey, k.publicKey)
   t.unlike((await hypercores(store).keyPair('other')).publicKey, k.publicKey)
   await store.close()
 })

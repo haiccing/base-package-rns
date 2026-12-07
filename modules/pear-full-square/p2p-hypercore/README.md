@@ -21,7 +21,7 @@ await own.append({ op: 'register' }, { key })   // -> its offset
 await own.read({ from: 0 })                     // [{ offset, key, timestamp, headers, value }]
 const replica = await t.replica(own.key)        // another store's, by its key
 await replica.fetch({ length })                 // brought up to that length
-const identity = await t.keyPair('node')        // a keypair of this store's
+const identity = await t.keyPair('peer')        // a keypair of this store's
 ```
 
 - **A record**: `{ key, value, timestamp, headers }`, Kafka's names; its

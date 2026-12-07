@@ -1,6 +1,6 @@
 {
   "name": "base-package-rns",
-  "description": "Package: the rns protocol, a swarm's lookup db on every node: who is registered, where each lives, who is active.",
+  "description": "Package: the rns protocol, a swarm's lookup db on every peer: who is registered, where each lives, who is active.",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -16,5 +16,12 @@
   },
   "scripts": {
     "test": "bare test/run.js"
+  },
+  "status": "unknown",
+  "pending": [],
+  "signoff": {
+    "package": null,
+    "integration": null,
+    "regression": null
   }
 }

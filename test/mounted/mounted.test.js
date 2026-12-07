@@ -2,7 +2,7 @@
 // loads through the dispatcher's /protocol entry (imported here directly:
 // this test is itself run by the dispatcher), its config value by value,
 // and each action run on a minimal execution, against the rns served in
-// this process for two folders, a master's and a node's. No mrepo is
+// this process for two folders, a master's and a peer's. No mrepo is
 // built. Every action the config names must be run here: the last test
 // fails when one was left out.
 import test from '../../modules/node_modules/brittle/index.js'
@@ -42,43 +42,43 @@ test('its config, value by value', (t) => {
   t.alike(Object.keys(cfg).sort(), ['actions', 'default', 'description', 'package'], 'nothing else: not behind a state of its own')
   t.is(cfg.default, 'status', 'its default action: rns alone is rns/status')
   t.alike(Object.keys(cfg.actions).sort(), ['join', 'leave', 'master', 'register', 'resolve', 'status'])
-  const args = { status: undefined, resolve: ['node'], master: ['swarm', 'lease?'], join: ['swarm', 'lookup'], register: ['node'], leave: ['node'] }
+  const args = { status: undefined, resolve: ['peer'], master: ['swarm', 'lease?'], join: ['swarm', 'lookup'], register: ['peer'], leave: ['peer'] }
   for (const [name, a] of Object.entries(cfg.actions)) {
-    t.alike(a.uris, ['.'], `${name}: at the mrepo itself, the node whose rns it is`)
+    t.alike(a.uris, ['.'], `${name}: at the mrepo itself, the peer whose rns it is`)
     t.alike(a.args, args[name], `${name}: its arguments`)
     t.ok(a.description, `${name}: its description`)
     t.absent('states' in a || 'target' in a, `${name}: no states, no target`)
   }
 })
 
-test('its actions: a master, a node joined and registered, the swarm answered at both, a node resolved, taken out', async (t) => {
+test('its actions: a master, a peer joined and registered, the swarm answered at both, a peer resolved, taken out', async (t) => {
   const [m, n] = [folder(), folder()]
-  // (their clock: the test's, moved on to where a node's next turn is due)
+  // (their clock: the test's, moved on to where a peer's next turn is due)
   let clock = Date.now()
   const now = () => clock
   const M = await serve({ dir: m, every: 1e9, now })
   const N = await serve({ dir: n, every: 1e9, now })
   const master = execution(m, 'swarm-1/master')
-  const node = execution(n, 'swarm-1/node-1')
+  const peer = execution(n, 'swarm-1/peer-1')
   const made = await act('master', master, { args: ['swarm-1', '5'] })
-  t.alike([made.master, made.swarm, made.lease, made.lookup.folder, made.lookup.key], ['swarm-1/master', 'swarm-1', 5000, m, M.key], 'master: the lookup db made, what a node needs to find it')
-  const joined = await act('join', node, { args: ['swarm-1', JSON.stringify(made.lookup)] })
-  t.alike([joined.joined, joined.uri, joined.key, joined.folder], ['swarm-1', 'swarm-1/node-1', N.key, n], 'join: what its creator registers it with')
-  t.alike(await act('register', master, { args: [JSON.stringify({ ...joined, by: 'local/host' })] }), { registered: 'swarm-1/node-1', already: false, lease: 5000 }, 'register: at the master, by its creator')
+  t.alike([made.master, made.swarm, made.lease, made.lookup.folder, made.lookup.key], ['swarm-1/master', 'swarm-1', 5000, m, M.key], 'master: the lookup db made, what a peer needs to find it')
+  const joined = await act('join', peer, { args: ['swarm-1', JSON.stringify(made.lookup)] })
+  t.alike([joined.joined, joined.uri, joined.key, joined.folder], ['swarm-1', 'swarm-1/peer-1', N.key, n], 'join: what its creator registers it with')
+  t.alike(await act('register', master, { args: [JSON.stringify({ ...joined, by: 'local/host' })] }), { registered: 'swarm-1/peer-1', already: false, lease: 5000 }, 'register: at the master, by its creator')
   clock += 2000
   await N.tick()
-  const there = { 'swarm-1/master': 'active', 'swarm-1/node-1': 'active' }
-  const states = s => Object.fromEntries(s.nodes.map(x => [x.uri, x.state]))
-  t.alike(states(await act('status', master, {})), there, 'status at the master: the node active, its lease renewed by its own rns')
-  const seen = await act('status', node, {})
-  t.alike([states(seen), seen.role, seen.master, typeof seen.synced], [there, 'node', 'swarm-1/master', 'string'], 'status at the node: the same, from its replica')
-  const where = await act('resolve', node, { args: ['swarm-1/master'] })
-  t.alike([where.role, where.folder, where.key], ['master', m, M.key], 'resolve at the node: where the master lives')
-  t.alike(await act('leave', master, { args: ['swarm-1/node-1'] }), { left: 'swarm-1/node-1' }, 'leave: taken out, at the master')
-  await t.exception(act('register', node, { args: [JSON.stringify(joined)] }), /not the master/, 'what is the master\'s is refused by a node')
+  const there = { 'swarm-1/master': 'active', 'swarm-1/peer-1': 'active' }
+  const states = s => Object.fromEntries(s.peers.map(x => [x.uri, x.state]))
+  t.alike(states(await act('status', master, {})), there, 'status at the master: the peer active, its lease renewed by its own rns')
+  const seen = await act('status', peer, {})
+  t.alike([states(seen), seen.role, seen.master, typeof seen.synced], [there, 'peer', 'swarm-1/master', 'string'], 'status at the peer: the same, from its replica')
+  const where = await act('resolve', peer, { args: ['swarm-1/master'] })
+  t.alike([where.role, where.folder, where.key], ['master', m, M.key], 'resolve at the peer: where the master lives')
+  t.alike(await act('leave', master, { args: ['swarm-1/peer-1'] }), { left: 'swarm-1/peer-1' }, 'leave: taken out, at the master')
+  await t.exception(act('register', peer, { args: [JSON.stringify(joined)] }), /not the master/, 'what is the master\'s is refused by a peer')
   await N.close()
   await M.close()
-  t.alike(await act('status', node, {}), { running: false, joined: false, nodes: [] }, 'status with its program not running: said')
+  t.alike(await act('status', peer, {}), { running: false, joined: false, peers: [] }, 'status with its program not running: said')
 })
 
 test('its core type: the lookup db\'s entry, every field documented, the fields the fold reads', (t) => {
@@ -87,10 +87,10 @@ test('its core type: the lookup db\'s entry, every field documented, the fields 
   t.ok(documented(type), 'a doc on it and on every field')
   t.alike(type.fields.map(f => f.name), ['op', 'uri', 'role', 'key', 'where', 'by', 'since'])
   // an entry with every field of the type, as the fold takes it
-  const entry = { op: 'register', uri: 'swarm-1/node-1', role: 'node', key: 'k', where: { machine: 'm', folder: '/n' }, by: 'local/host', since: null }
+  const entry = { op: 'register', uri: 'swarm-1/peer-1', role: 'peer', key: 'k', where: { machine: 'm', folder: '/n' }, by: 'local/host', since: null }
   t.alike(Object.keys(entry), type.fields.map(f => f.name))
-  const [node] = view(fold([{ offset: 0, timestamp: 't', value: entry }, { offset: 1, timestamp: 't2', value: { op: 'quiet', uri: 'swarm-1/node-1', since: 't1' } }]))
-  t.alike([node.uri, node.role, node.key, node.where, node.by, node.state, node.since], ['swarm-1/node-1', 'node', 'k', { machine: 'm', folder: '/n' }, 'local/host', 'quiet', 't1'], 'each field read by the fold')
+  const [peer] = view(fold([{ offset: 0, timestamp: 't', value: entry }, { offset: 1, timestamp: 't2', value: { op: 'quiet', uri: 'swarm-1/peer-1', since: 't1' } }]))
+  t.alike([peer.uri, peer.role, peer.key, peer.where, peer.by, peer.state, peer.since], ['swarm-1/peer-1', 'peer', 'k', { machine: 'm', folder: '/n' }, 'local/host', 'quiet', 't1'], 'each field read by the fold')
 })
 
 test('nothing forgotten: every action configured run here, each writing into the request\'s log', (t) => {

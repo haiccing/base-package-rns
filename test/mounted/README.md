@@ -4,7 +4,7 @@ The package's own test: its protocol as it is mounted, its actions against the r
 
 The package's `protocol.js` is what a runtime loads. It is loaded here
 and checked: what it provides, its config, and each action run on a
-minimal execution, for two folders: a master's and a node's, each with
+minimal execution, for two folders: a master's and a peer's, each with
 its rns served in this process.
 
 ## What it checks
@@ -15,9 +15,9 @@ its rns served in this process.
   its default; each action at the mrepo itself, its arguments; no state,
   no target.
 - **Its actions**: `master` makes the lookup db; `join` answers what the
-  node is registered with; `register` at the master; `status` at both,
-  the node active once its own rns renewed its lease; `resolve` at the
-  node; `leave`; what is the master's refused by a node; `status` with
+  peer is registered with; `register` at the master; `status` at both,
+  the peer active once its own rns renewed its lease; `resolve` at the
+  peer; `leave`; what is the master's refused by a peer; `status` with
   no program running.
 - **Its core type**, `types/lookup-entry.avsc`: named as the package
   registers it, a `doc` on it and every field, its fields those the
@@ -29,5 +29,5 @@ its rns served in this process.
 ## Not here
 
 Leases running out and the master started again: the module's own test
-(`modules`). The package's program as a process beside a running node:
+(`modules`). The package's program as a process beside a running peer:
 the `haicc` command's swarm test.

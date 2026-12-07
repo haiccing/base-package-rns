@@ -1,4 +1,4 @@
-// The rns' program, this process: the node's lookup db served, its lease
+// The rns' program, this process: the peer's lookup db served, its lease
 // renewed, until it is ended (SIGTERM, SIGINT), its mrepo's folder is gone
 // or its mrepo's runtime has ended. Started by the start hook of the
 // mrepo that lists this package:
